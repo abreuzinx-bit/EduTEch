@@ -20,6 +20,18 @@ app.use(express.json());
 // Quando o form enviar dados para /contato, 
 // essa função executa 
 app.post("/contato",(req,res) => {
+
+});
+
+app.post("/cadastro",(req,res) => {
+
+});
+
+app.post("/login",(req,res) => {
+
+});
+
+ 
     // 7 - req-body contém os 
     // dados enviados pelo form (nome,email,mensagem)
     console.log(req.body);   
