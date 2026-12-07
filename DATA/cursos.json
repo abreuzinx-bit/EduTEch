@@ -1,0 +1,33 @@
+[
+    {
+        "id":1,
+        "titulo":"Desenvolvimento WEb",
+        "descricao":"Aprenda html, css, js e praticas modernas de desenvolvimento",
+        "cargaHoraria":40,
+        "img":"../images/Desenvolvimento Web.png"
+    
+    },
+    {
+        "id":2,
+        "titulo":"Informatica Basica",
+        "descricao":"Domine o uso do computador e aplicativos essenciais",
+        "cargaHoraria":30,
+        "img":"../images/Informatica.png"
+    
+    },
+    {
+        "id":3,
+        "titulo":"Jogos Digitais",
+        "descricao":"Aprenda a desenvolver jogos digitais desde o design até a programação",
+        "cargaHoraria":60,
+        "img":"../images/Jogos Digitais.png"
+    
+    }
+    
+
+    
+
+
+
+
+]
