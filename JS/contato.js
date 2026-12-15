@@ -29,10 +29,15 @@ try {
     });
 
     // 7 - Lê a resposta que o servidor enviou de volta
-    const dados = await resposta.text()
+    const dados = await resposta.json();
+        alert(dados.mensagem || dados.erro);
+        if(resposta.ok){
+    form.reset();
+}
+    
 
     // 8 - Mosta a reposta para o usuário
-    alert(dados)
+    alert(dados);
     //console.log(dados)
 
     // 9 - Limpa os campos do form após o envio
@@ -41,6 +46,7 @@ try {
 } catch(erro){
     // 10 - Se algo deu errado, retorna mensagem de erro
     console.log("Erro: ", erro);
+    alert("Erro ao conectar com o servidor!");
 }
 
 })
