@@ -95,7 +95,8 @@ if(formLogin){
 
             // Login OK -> redireciona para pagina de cursos
             if(resposta.ok){
-                window.location.href="../PAGES/cursos.html"
+               window.location.href = "../PAGES/cursos.html";
+                
             }
             
          } catch(erro){

@@ -18,11 +18,12 @@ const app = express();
 
 // 7 - Cria uma lista instâncias de conexões com FRONT-END
 const listOrigins = [
-    "http://localhost:5500", //ambiente local LiveServer
-    "http://127.0.0.1:5500", //ambiente local LiveServer
-    "http://localhost:5501", //ambiente local LiveServer
-    "https://rickjordan20.github.io" //dominio do frontend em produção
-]
+    "http://localhost:5500",
+    "http://127.0.0.1:5500",
+    "http://localhost:5501",
+    "http://127.0.0.1:5501",
+    "https://abreuzinx.github.io"
+];
 
 // 8 - Ativa o CORS  - libera a comunicação 
 //      entre front-end e back-end
@@ -61,15 +62,27 @@ app.use(session(sessionConfig))
 // 1 - Define a rota do tipo POST "/contato"
 // Quando o form enviar dados para /contato, 
 // essa função executa 
-app.post("/contato",(req,res) => {
-    // 7 - req-body contém os 
-    // dados enviados pelo form (nome,email,mensagem)
-    console.log(req.body);   
-        // Mostra os dados no terminal pra você ver
-    
-    // 8 - Envia uma resposta de volta para o navegador
-    res.send("Mensagem recebida com sucesso!");
-    });
+// Recebe e salva os dados do formulário
+app.post("/contato", async (req,res) => {
+    try{
+        const {nome,email,mensagem} = req.body;
+        // Valida os campos e evita textos apenas com espaços
+        if(typeof nome !== "string" || typeof email !== "string" ||
+           typeof mensagem !== "string" || !nome.trim() ||
+           !email.trim() || !mensagem.trim()){
+            return res.status(400).json({erro: "Preencha todos os campos!"});
+        }
+        // Insere os dados no banco de dados
+        await db.execute(
+            "INSERT INTO tb_contatos(nome,email,mensagem) VALUES(?,?,?)",
+            [nome,email,mensagem]
+        );
+        res.status(201).json({mensagem: "Mensagem enviada com sucesso!"});
+    } catch(erro){
+        console.error(erro);
+        res.status(500).json({erro: "Erro ao enviar mensagem!"});
+    }
+});
 
 // 2 - Define a rota POST "/cadastro"
 //aponta para cadastro.html
@@ -86,7 +99,10 @@ app.post("/cadastro",async (req,res) => {
         }
 
         // Cria um array[rows] e guardo dentro o resultado do select
-        const [rows] = await db.execute("SELECT id FROM tb_usuarios WHERE email=?",[email])
+       const [rows] = await db.execute(
+            "SELECT id FROM tb_usuarios WHERE email=?",
+            [email]
+        );
         // busca se o e-mail existe no banco e retorna o id
         if(rows.length > 0){
             return res.status(409).json({erro:"E-mail já cadastrado"})
@@ -163,8 +179,28 @@ app.post("/login", async (req,res) => {
     }
 })  
 
-    // 9 - Inicia o servidor na porta 3000
-    // Depois disso, o servidor fica "ouvindo" por novas mensagens
-    app.listen(3000, ()=>{
-        console.log("Sevidor rodando em http://localhost:3000");
+// Verifica se existe uma sessão ativa
+app.get("/me", (req,res) => {
+    if(!req.session.usuario){
+        return res.status(401).json({logado: false});
+    }
+    res.json({
+        logado: true,
+        usuario: req.session.usuario
     });
+});
+ // 9 - Inicia o servidor na porta 3000
+ // Depois disso, o servidor fica "ouvindo" por novas mensagens
+app.listen(3000, ()=>{
+        console.log("Sevidor rodando em http://localhost:3000");
+});
+
+app.post("/logout", (req,res) => {
+    req.session.destroy((erro) => {
+        if(erro){
+            return res.status(500).json({erro: "Erro ao encerrar sessão!"});
+        }
+        res.clearCookie("edutech.sid");
+        res.json({mensagem: "Logout realizado"});
+    });
+});
